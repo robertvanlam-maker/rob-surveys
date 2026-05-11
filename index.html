@@ -621,33 +621,34 @@
 
   function completeSurvey2() {
     answers['s2q5'] = document.getElementById('s2q5-text').value;
+
+    // Show thank you immediately — submission happens in background
     document.getElementById('survey2').style.display = 'none';
     document.getElementById('thankyou').style.display = 'block';
 
-    // Build email body
-    const lines = [
-      'Hi Rob, here are my survey responses:',
-      '',
-      '--- SURVEY 1: SENTIMENT ---',
-      '',
-      'Q1 – Personal energy (1–10): ' + (answers['s1q1-slider'] || '5'),
-      'Q2 – Brand feeling: ' + (answers['s1q2'] || 'No answer'),
-      'Q3 – Head office support (1–10): ' + (answers['s1q3-slider'] || '5'),
-      'Q4 – Financial confidence (1–10): ' + (answers['s1q4-slider'] || '5'),
-      'Q5 – 3-year outlook: ' + (answers['s1q5'] || 'No answer'),
-      '',
-      '--- SURVEY 2: DEEPER ---',
-      '',
-      'Q1 – Burning most energy: ' + (Array.isArray(answers['s2q1']) ? answers['s2q1'].join(', ') : 'None selected'),
-      'Q2 – MSA commitment: ' + (answers['s2q2'] || 'No answer'),
-      'Q3 – Partnership support (1–10): ' + (answers['s2q3-slider'] || '5'),
-      'Q4 – What would help most: ' + (answers['s2q4'] || 'No answer'),
-      'Q5 – Anything else: ' + (answers['s2q5'] || '—'),
-    ];
+    // Build submission payload
+    const payload = {
+      _subject: 'Check-in Survey – Dickson Fung',
+      _replyto: 'dickson.fung@twcmdrummoyne.com.au',
+      'S1 Q1 – Personal energy (1–10)': answers['s1q1-slider'] || '5',
+      'S1 Q2 – Brand feeling': answers['s1q2'] || 'No answer',
+      'S1 Q3 – Head office support (1–10)': answers['s1q3-slider'] || '5',
+      'S1 Q4 – Financial confidence (1–10)': answers['s1q4-slider'] || '5',
+      'S1 Q5 – 3-year outlook': answers['s1q5'] || 'No answer',
+      'S2 Q1 – Burning most energy': Array.isArray(answers['s2q1']) ? answers['s2q1'].join(', ') : 'None selected',
+      'S2 Q2 – MSA commitment': answers['s2q2'] || 'No answer',
+      'S2 Q3 – Partnership support (1–10)': answers['s2q3-slider'] || '5',
+      'S2 Q4 – What would help most': answers['s2q4'] || 'No answer',
+      'S2 Q5 – Anything else': answers['s2q5'] || '—',
+    };
 
-    const body = encodeURIComponent(lines.join('\n'));
-    const subject = encodeURIComponent('Check-in Survey – Dickson Fung');
-    window.location.href = `mailto:robert.van.lam@gmail.com?subject=${subject}&body=${body}`;
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ access_key: '3b3a04c4-956e-44c7-9d74-2ab592e31a16', ...payload })
+    }).catch(() => {
+      // Silent fail — thank you screen already shown
+    });
   }
 </script>
 </body>
