@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check-in — Dickson</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f2;
+    --card: #ffffff;
+    --border: #e2ddd8;
+    --text: #1a1a1a;
+    --muted: #6b6560;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 10px;
+    --font: 'Georgia', serif;
+    --font-ui: system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: var(--font-ui);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 2.5rem;
+  }
+
+  .header .from {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 {
+    font-family: var(--font);
+    font-size: 1.75rem;
+    font-weight: normal;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    line-height: 1.4;
+  }
+
+  /* Slider */
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), var(--border) var(--pct, 50%), var(--border) 100%);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  .slider-value {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    min-height: 1.2em;
+  }
+
+  /* Multiple choice */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.9rem;
+  }
+
+  .choice:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .choice.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    font-weight: 500;
+  }
+
+  .choice .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .choice.selected .dot {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 3px white;
+  }
+
+  /* Multi-select */
+  .multi-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* Progress */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Nav */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+  }
+
+  .btn {
+    padding: 0.65rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { background: var(--bg); }
+
+  .step-indicator {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Sections */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Thank you */
+  .thankyou {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .thankyou .icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .thankyou h2 {
+    font-family: var(--font);
+    font-size: 1.5rem;
+    font-weight: normal;
+    margin-bottom: 1rem;
+  }
+
+  .thankyou p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* Survey 2 intro */
+  .survey2-intro {
+    background: #fefce8;
+    border: 1px solid #fde68a;
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #713f12;
+  }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.4rem; }
+    .card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SURVEY 1 -->
+  <div id="survey1">
+    <div class="header">
+      <div class="from">From Rob Lam</div>
+      <h1>Hey Dickson — quick check-in before Sydney</h1>
+      <p>I read your email to Tess. I wanted to reach out before we catch up on the 20th. Rather than have you write another long email, I put together a few quick questions. Should take less than 3 minutes — just slides and clicks, no essays required.</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="s1-progress" style="width: 0%"></div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="section active" data-section="s1q1">
+      <div class="card">
+        <div class="card-label">Energy & Headspace</div>
+        <h2>How are you running right now — personally, not just the store?</h2>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" id="s1q1-slider" oninput="updateSlider(this, 's1q1-val', s1q1Labels)">
+          <div class="slider-labels">
+            <span>Running on empty</span>
+            <span>Thriving</span>
+          </div>
+          <div class="slider-value" id="s1q1-val"></div>
+        </div>
+      </div>
+      <div class="nav">
+        <span class="step-indicator">1 of 5</span>
+        <button class="btn btn-primary" onclick="s1Next(1)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="section" data-section="s1q2">
+      <div class="card">
+        <div class="card-label">The Brand</div>
+        <h2>Right now, being part of TerryWhite Chemmart feels...</h2>
+        <div class="choices" id="s1q2-choices">
+          <div class="choice" onclick="selectChoice(this, 's1q2')"><div class="dot"></div>Like a genuine advantage — it opens doors and makes life easier</div>
+          <div class="choice" onclick="selectChoice(this, 's1q2')"><div class="dot"></div>Neutral — I don't think much about it either way</div>
+          <div class="choice" onclick="selectChoice(this, 's1q2')"><div class="dot"></div>Like more admin and constraints than it's worth</div>
+          <div class="choice" onclick="selectChoice(this, 's1q2')"><div class="dot"></div>Like dead weight — I'd be better off without it</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s1Back(2)">← Back</button>
+        <span class="step-indicator">2 of 5</span>
+        <button class="btn btn-primary" onclick="s1Next(2)" id="s1q2-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="section" data-section="s1q3">
+      <div class="card">
+        <div class="card-label">Support & Infrastructure</div>
+        <h2>When things go wrong at the store level, how well does head office have your back?</h2>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" id="s1q3-slider" oninput="updateSlider(this, 's1q3-val', s1q3Labels)">
+          <div class="slider-labels">
+            <span>Left hanging</span>
+            <span>Fully supported</span>
+          </div>
+          <div class="slider-value" id="s1q3-val"></div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s1Back(3)">← Back</button>
+        <span class="step-indicator">3 of 5</span>
+        <button class="btn btn-primary" onclick="s1Next(3)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="section" data-section="s1q4">
+      <div class="card">
+        <div class="card-label">Financials</div>
+        <h2>How confident are you in the financial trajectory of the store over the next 12 months?</h2>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" id="s1q4-slider" oninput="updateSlider(this, 's1q4-val', s1q4Labels)">
+          <div class="slider-labels">
+            <span>Really concerned</span>
+            <span>Very confident</span>
+          </div>
+          <div class="slider-value" id="s1q4-val"></div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s1Back(4)">← Back</button>
+        <span class="step-indicator">4 of 5</span>
+        <button class="btn btn-primary" onclick="s1Next(4)">Next →</button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="section" data-section="s1q5">
+      <div class="card">
+        <div class="card-label">The Future</div>
+        <h2>When you picture yourself in 3 years, what feels most honest?</h2>
+        <div class="choices" id="s1q5-choices">
+          <div class="choice" onclick="selectChoice(this, 's1q5')"><div class="dot"></div>Still here, still TWC — and genuinely happy with that</div>
+          <div class="choice" onclick="selectChoice(this, 's1q5')"><div class="dot"></div>Still here, but mainly because it's easier than changing</div>
+          <div class="choice" onclick="selectChoice(this, 's1q5')"><div class="dot"></div>Actively thinking about other options or structures</div>
+          <div class="choice" onclick="selectChoice(this, 's1q5')"><div class="dot"></div>Honestly thinking about stepping back from the industry</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s1Back(5)">← Back</button>
+        <span class="step-indicator">5 of 5</span>
+        <button class="btn btn-primary" onclick="completeSurvey1()" id="s1q5-btn" disabled>See next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SURVEY 2 -->
+  <div id="survey2" style="display:none">
+    <div class="header">
+      <div class="from">From Rob Lam</div>
+      <h1>A few more — going a bit deeper</h1>
+      <p>Thanks for that. These ones are a bit more specific. Same deal — just clicks. Won't take long.</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="s2-progress" style="width: 0%"></div>
+    </div>
+
+    <!-- S2 Q1 -->
+    <div class="section active" data-section="s2q1">
+      <div class="card">
+        <div class="card-label">What's eating time</div>
+        <h2>Which of these are burning the most energy right now? (pick all that apply)</h2>
+        <div class="multi-choices" id="s2q1-chips">
+          <div class="chip" onclick="toggleChip(this)">Head office admin</div>
+          <div class="chip" onclick="toggleChip(this)">Staffing / rostering</div>
+          <div class="chip" onclick="toggleChip(this)">Cash flow</div>
+          <div class="chip" onclick="toggleChip(this)">Software / IT issues</div>
+          <div class="chip" onclick="toggleChip(this)">Compliance</div>
+          <div class="chip" onclick="toggleChip(this)">Customer complaints</div>
+          <div class="chip" onclick="toggleChip(this)">Stock / supply</div>
+          <div class="chip" onclick="toggleChip(this)">Managing my own energy</div>
+          <div class="chip" onclick="toggleChip(this)">The partnership dynamic</div>
+        </div>
+      </div>
+      <div class="nav">
+        <span class="step-indicator">1 of 5</span>
+        <button class="btn btn-primary" onclick="s2Next(1)">Next →</button>
+      </div>
+    </div>
+
+    <!-- S2 Q2 -->
+    <div class="section" data-section="s2q2">
+      <div class="card">
+        <div class="card-label">The MSA</div>
+        <h2>You've verbally committed to renewing. What best describes where your head is at with that?</h2>
+        <div class="choices" id="s2q2-choices">
+          <div class="choice" onclick="selectChoice(this, 's2q2')"><div class="dot"></div>Comfortable — the renewal makes sense for where I'm at</div>
+          <div class="choice" onclick="selectChoice(this, 's2q2')"><div class="dot"></div>Cautiously committed — I said yes but I have unresolved concerns</div>
+          <div class="choice" onclick="selectChoice(this, 's2q2')"><div class="dot"></div>Uncertain — I need the Sydney conversation before I'm fully sure</div>
+          <div class="choice" onclick="selectChoice(this, 's2q2')"><div class="dot"></div>Honest regret — I'm not sure I should have said yes</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s2Back(2)">← Back</button>
+        <span class="step-indicator">2 of 5</span>
+        <button class="btn btn-primary" onclick="s2Next(2)" id="s2q2-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- S2 Q3 -->
+    <div class="section" data-section="s2q3">
+      <div class="card">
+        <div class="card-label">The partnership</div>
+        <h2>How supported do you feel by me and Jeannine as your business partners?</h2>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="10" value="5" id="s2q3-slider" oninput="updateSlider(this, 's2q3-val', s2q3Labels)">
+          <div class="slider-labels">
+            <span>Not feeling it</span>
+            <span>Fully backed</span>
+          </div>
+          <div class="slider-value" id="s2q3-val"></div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s2Back(3)">← Back</button>
+        <span class="step-indicator">3 of 5</span>
+        <button class="btn btn-primary" onclick="s2Next(3)">Next →</button>
+      </div>
+    </div>
+
+    <!-- S2 Q4 -->
+    <div class="section" data-section="s2q4">
+      <div class="card">
+        <div class="card-label">What would actually help</div>
+        <h2>If I could do one thing before the 20th that would make the Sydney meeting more useful, what would it be?</h2>
+        <div class="choices" id="s2q4-choices">
+          <div class="choice" onclick="selectChoice(this, 's2q4')"><div class="dot"></div>Have a clear read of where head office stands on the compensation</div>
+          <div class="choice" onclick="selectChoice(this, 's2q4')"><div class="dot"></div>Come with a proper analysis of what the brand is actually worth to us</div>
+          <div class="choice" onclick="selectChoice(this, 's2q4')"><div class="dot"></div>Just come ready to listen — I need to talk more than I need answers</div>
+          <div class="choice" onclick="selectChoice(this, 's2q4')"><div class="dot"></div>Bring concrete options — what would independence or a different banner look like</div>
+          <div class="choice" onclick="selectChoice(this, 's2q4')"><div class="dot"></div>Sort the Xero / financial reporting so we can actually see the numbers clearly</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s2Back(4)">← Back</button>
+        <span class="step-indicator">4 of 5</span>
+        <button class="btn btn-primary" onclick="s2Next(4)" id="s2q4-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- S2 Q5 -->
+    <div class="section" data-section="s2q5">
+      <div class="card">
+        <div class="card-label">Open floor</div>
+        <h2>Is there anything you want me to know before we sit down — that you haven't been able to say yet?</h2>
+        <textarea id="s2q5-text" placeholder="Optional — write as much or as little as you want." style="width:100%; border:1px solid var(--border); border-radius:8px; padding:0.75rem; font-family:var(--font-ui); font-size:0.9rem; resize:vertical; min-height:100px; margin-top:0.5rem; outline:none; color:var(--text);"></textarea>
+      </div>
+      <div class="nav">
+        <button class="btn btn-ghost" onclick="s2Back(5)">← Back</button>
+        <span class="step-indicator">5 of 5</span>
+        <button class="btn btn-primary" onclick="completeSurvey2()">Submit ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THANK YOU -->
+  <div id="thankyou" style="display:none">
+    <div class="card thankyou">
+      <div class="icon">👊</div>
+      <h2>Appreciate you, Dickson.</h2>
+      <p>That's all I needed. I'll come prepared on the 20th. Looking forward to a proper conversation — no fluff, just straight talk about what's working and what's not.</p>
+      <br>
+      <p style="font-size:0.85rem;">— Rob</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Labels for sliders
+  const s1q1Labels = ['1','2','3','4','5','6','7','8','9','10'];
+  const s1q3Labels = ['1','2','3','4','5','6','7','8','9','10'];
+  const s1q4Labels = ['1','2','3','4','5','6','7','8','9','10'];
+  const s2q3Labels = ['1','2','3','4','5','6','7','8','9','10'];
+
+  // Answers store
+  const answers = {};
+
+  function updateSlider(el, valId, labels) {
+    const val = parseInt(el.value);
+    const pct = ((val - 1) / 9) * 100;
+    el.style.setProperty('--pct', pct + '%');
+    document.getElementById(valId).textContent = val + ' / 10';
+    answers[el.id] = val;
+  }
+
+  // Init sliders
+  ['s1q1-slider','s1q3-slider','s1q4-slider','s2q3-slider'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const pct = ((parseInt(el.value) - 1) / 9) * 100;
+      el.style.setProperty('--pct', pct + '%');
+    }
+  });
+
+  function selectChoice(el, group) {
+    const choices = document.querySelectorAll(`#${group}-choices .choice`);
+    choices.forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[group] = el.textContent.trim();
+    const btn = document.getElementById(`${group}-btn`);
+    if (btn) btn.disabled = false;
+  }
+
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+    const chips = document.querySelectorAll('#s2q1-chips .chip.selected');
+    answers['s2q1'] = Array.from(chips).map(c => c.textContent.trim());
+  }
+
+  // Survey 1 navigation
+  const s1Steps = ['s1q1','s1q2','s1q3','s1q4','s1q5'];
+  let s1Current = 0;
+
+  function showS1Step(idx) {
+    document.querySelectorAll('#survey1 .section').forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-section="${s1Steps[idx]}"]`).classList.add('active');
+    document.getElementById('s1-progress').style.width = ((idx / (s1Steps.length - 1)) * 100) + '%';
+    s1Current = idx;
+  }
+
+  function s1Next(fromIdx) { showS1Step(fromIdx); }
+  function s1Back(fromIdx) { showS1Step(fromIdx - 2); }
+
+  function completeSurvey1() {
+    answers['s1q5'] = document.querySelector('#s1q5-choices .selected')?.textContent.trim();
+    // Check if survey 2 is needed based on responses — always show it
+    document.getElementById('survey1').style.display = 'none';
+    document.getElementById('survey2').style.display = 'block';
+  }
+
+  // Survey 2 navigation
+  const s2Steps = ['s2q1','s2q2','s2q3','s2q4','s2q5'];
+  let s2Current = 0;
+
+  function showS2Step(idx) {
+    document.querySelectorAll('#survey2 .section').forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-section="${s2Steps[idx]}"]`).classList.add('active');
+    document.getElementById('s2-progress').style.width = ((idx / (s2Steps.length - 1)) * 100) + '%';
+    s2Current = idx;
+  }
+
+  function s2Next(fromIdx) { showS2Step(fromIdx); }
+  function s2Back(fromIdx) { showS2Step(fromIdx - 2); }
+
+  function completeSurvey2() {
+    answers['s2q5'] = document.getElementById('s2q5-text').value;
+    document.getElementById('survey2').style.display = 'none';
+    document.getElementById('thankyou').style.display = 'block';
+
+    // Build email body
+    const lines = [
+      'Hi Rob, here are my survey responses:',
+      '',
+      '--- SURVEY 1: SENTIMENT ---',
+      '',
+      'Q1 – Personal energy (1–10): ' + (answers['s1q1-slider'] || '5'),
+      'Q2 – Brand feeling: ' + (answers['s1q2'] || 'No answer'),
+      'Q3 – Head office support (1–10): ' + (answers['s1q3-slider'] || '5'),
+      'Q4 – Financial confidence (1–10): ' + (answers['s1q4-slider'] || '5'),
+      'Q5 – 3-year outlook: ' + (answers['s1q5'] || 'No answer'),
+      '',
+      '--- SURVEY 2: DEEPER ---',
+      '',
+      'Q1 – Burning most energy: ' + (Array.isArray(answers['s2q1']) ? answers['s2q1'].join(', ') : 'None selected'),
+      'Q2 – MSA commitment: ' + (answers['s2q2'] || 'No answer'),
+      'Q3 – Partnership support (1–10): ' + (answers['s2q3-slider'] || '5'),
+      'Q4 – What would help most: ' + (answers['s2q4'] || 'No answer'),
+      'Q5 – Anything else: ' + (answers['s2q5'] || '—'),
+    ];
+
+    const body = encodeURIComponent(lines.join('\n'));
+    const subject = encodeURIComponent('Check-in Survey – Dickson Fung');
+    window.location.href = `mailto:robert.van.lam@gmail.com?subject=${subject}&body=${body}`;
+  }
+</script>
+</body>
+</html>
